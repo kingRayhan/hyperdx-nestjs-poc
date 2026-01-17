@@ -62,11 +62,9 @@ export class AppLoggerService implements OnModuleInit {
     message: string,
     options?: { data?: Record<string, any>; tag?: string },
   ) {
-    const logData = options?.data ? { ...options.data } : {};
-    this.pinoLogger[level](
-      { ...logData, ...(options?.tag && { tag: options.tag }) },
-      message,
-    );
+    const data = options?.data ?? {};
+    const tag = options?.tag ?? '';
+    this.pinoLogger[level]({ data, tag }, message);
   }
 
   info(

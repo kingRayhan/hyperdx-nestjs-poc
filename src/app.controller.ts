@@ -12,7 +12,9 @@ export class AppController {
       body: `Body ${Date.now()}`,
       userId: 1,
     };
-    this.logger.info('Creating post', { data: { payload } });
+    this.logger.info('Creating post', {
+      data: { payload },
+    });
 
     const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
       method: 'POST',
@@ -30,6 +32,7 @@ export class AppController {
 
     this.logger.info('Post created', {
       data: { responseData: responseData },
+      tag: 'create-post-response',
     });
 
     return 'Hello World!';
