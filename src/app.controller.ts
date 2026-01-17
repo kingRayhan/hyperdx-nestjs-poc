@@ -5,28 +5,31 @@ import { AppLoggerService } from './shared/app-logger/app-logger.service';
 export class AppController {
   constructor(private readonly logger: AppLoggerService) {}
 
-  @Post('hello')
-  async getHello(): Promise<string> {
-    this.logger.log({ message: 'bkash-logger-info' });
+  @Post('create-post')
+  async getHello() {
+    const payload = {
+      title: `Post ${Date.now()}`,
+      body: `Body ${Date.now()}`,
+      userId: 1,
+    };
+    this.logger.info('Creating post', { data: { payload } });
 
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    this.logger.log({
-      message: 'bkash-logger-info-2',
-      data: { userId: '123' },
-    });
-    this.logger.log({
-      message: 'bkash-logger-info-3',
-      data: { userId: '456' },
+    const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
+      method: 'POST',
+      body: JSON.stringify(payload),
     });
 
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    this.logger.log({
-      message: 'bkash-logger-info-4',
-      data: { userId: '789' },
-    });
-    this.logger.log({
-      message: 'bkash-logger-info-5',
-      data: { userId: '101' },
+    if (!response.ok) {
+      this.logger.error('Failed to create post', {
+        data: { response: response.statusText },
+      });
+      throw new Error('Failed to create post');
+    }
+
+    const responseData = (await response.json()) as Record<string, unknown>;
+
+    this.logger.info('Post created', {
+      data: { responseData: responseData },
     });
 
     return 'Hello World!';
@@ -34,7 +37,7 @@ export class AppController {
 
   @Post('error')
   getError() {
-    this.logger.log({ message: 'bkash-logger-error', level: 'error' });
+    this.logger.error('bkash-logger-error');
     return 'Hello World!';
   }
 }

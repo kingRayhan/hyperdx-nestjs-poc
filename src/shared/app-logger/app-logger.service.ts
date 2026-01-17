@@ -57,14 +57,43 @@ export class AppLoggerService implements OnModuleInit {
     );
   }
 
-  log(payload: {
-    message: string;
-    data?: Record<string, any>;
-    level?: 'info' | 'warn' | 'error' | 'debug' | 'trace';
-  }) {
-    const level = payload.level || 'info';
-    const logData = payload.data ? { ...payload.data } : {};
+  private createLog(
+    level: 'info' | 'warn' | 'error' | 'debug' | 'trace',
+    message: string,
+    options?: { data?: Record<string, any>; tag?: string },
+  ) {
+    const logData = options?.data ? { ...options.data } : {};
+    this.pinoLogger[level](
+      { ...logData, ...(options?.tag && { tag: options.tag }) },
+      message,
+    );
+  }
 
-    this.pinoLogger[level]({ ...logData }, payload.message);
+  info(
+    message: string,
+    options?: { data?: Record<string, any>; tag?: string },
+  ) {
+    this.createLog('info', message, options);
+  }
+
+  warn(
+    message: string,
+    options?: { data?: Record<string, any>; tag?: string },
+  ) {
+    this.createLog('warn', message, options);
+  }
+
+  error(
+    message: string,
+    options?: { data?: Record<string, any>; tag?: string },
+  ) {
+    this.createLog('error', message, options);
+  }
+
+  debug(
+    message: string,
+    options?: { data?: Record<string, any>; tag?: string },
+  ) {
+    this.createLog('debug', message, options);
   }
 }
